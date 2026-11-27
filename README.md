@@ -1,44 +1,42 @@
 # Five-Year Relapse-Free Outcome Research Demonstrator
 
-This repository contains the public Streamlit demonstration artifact developed
-for Aydan Huseynli's Bachelor thesis using retrospective METABRIC clinical data.
+This repository accompanies Aydan Huseynli's bachelor's thesis on five-year relapse-free outcome prediction using retrospective METABRIC clinical data. It contains analysis scripts, saved validation outputs, and a Streamlit research demonstrator.
 
-## Important scope statement
+- [Thesis release v1.0-thesis (commit c677c2f)](https://github.com/aydanh2005/breast-cancer-survival-research-app/releases/tag/v1.0-thesis)
+- [Live Streamlit demonstrator](https://breast-cancer-survival-research.streamlit.app/)
 
-The application is an academic demonstration only. It is not clinically
-validated and must not be used for diagnosis, treatment, referral, or follow-up
-decisions. The compact Random Survival Forest used by the online interface is a
-deployment-only fit. Scientific conclusions are based on the separate repeated
-out-of-fold validation results included in `outputs/`.
+## Study and demonstrator
 
-## Local setup
+The study compared an NPI-based Cox reference model, multivariable Cox regression, and a Random Survival Forest using three repetitions of stratified five-fold cross-validation. Time-specific metrics were evaluated at 59.9 months. A paired patient-level bootstrap was used to estimate uncertainty in concordance differences.
+
+The Streamlit app generates illustrative predictions using deployment models fitted separately on the full eligible cohort. The deployment Random Survival Forest uses 60 trees and a maximum depth of 10. The app also displays stored performance results and global SHAP importance from repeated internal validation.
+
+**Academic demonstration only.** The app has not been clinically validated and must not be used for diagnosis, treatment, referral, or follow-up decisions.
+
+## Repository contents
+
+| Path | Contents |
+| --- | --- |
+| [app.py](app.py) | Streamlit application |
+| [src/run_repeated_validation.py](src/run_repeated_validation.py) | Repeated internal validation script |
+| [src/train_deployment_models.py](src/train_deployment_models.py) | Deployment model training script |
+| [outputs/](outputs/) | Saved out-of-fold predictions, concordance comparisons, calibration summaries, and global SHAP importance |
+| [data/processed/](data/processed/) | Processed METABRIC analysis cohort |
+
+## Run locally
+
+From the repository root, using Python 3.12:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python src/train_deployment_models.py
 python -m streamlit run app.py
 ```
 
-The application will normally open at `http://localhost:8501`.
+Open [http://localhost:8501](http://localhost:8501). To regenerate the deployment model bundle, run `python src/train_deployment_models.py` from the repository root. The deployment random seed is 2026.
 
-## Public deployment
+## Data licensing and attribution
 
-After `models/streamlit_deployment_models.joblib` has been generated and checked
-to be below GitHub's file-size limit, upload the complete folder to a GitHub
-repository. In Streamlit Community Cloud, select that repository and set the
-entry point to `app.py`.
-
-## Reproducibility
-
-- Python: 3.12
-- Evaluation horizon: 59.9 months
-- Deployment random seed: 2026
-- Scientific results: repeated stratified 5-fold validation, three repetitions
-- Performance uncertainty: paired patient-level bootstrap
-
-## Data licensing
-
-The processed METABRIC-derived dataset included in `data/processed/` is redistributed under the Open Data Commons Open Database License (ODbL) 1.0. Public use must attribute cBioPortal and the original METABRIC publications. Shared or adapted versions must remain open and be offered under the same ODbL terms. See [DATA_LICENSE.md](DATA_LICENSE.md) for full attribution and licensing information.
+See [DATA_LICENSE.md](DATA_LICENSE.md) for the processed cohort's source, redistribution terms, and attribution to cBioPortal and the original METABRIC publications.
